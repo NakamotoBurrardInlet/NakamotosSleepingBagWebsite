@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAKAMOTO'S SLEEPING BAG</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Chart.js for the price graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <style>
+        /* Define a custom font for a touch of elegance */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0c0f; /* Deep Charcoal Background */
+        }
+        
+        .cinzel-font {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Custom border effect simulating a hand-drawn or stylized frame */
+        .sketch-border {
+            /* Shadow to give depth and a subtle glow */
+            box-shadow: 
+                0 0 10px rgba(255, 215, 0, 0.3), /* Gold inner glow */
+                0 0 25px rgba(0, 0, 0, 0.5); /* Outer shadow */
+            border: 4px solid #ffd700; /* Gold border */
+            border-radius: 12px;
+            padding: 1rem;
+            background: linear-gradient(145deg, #1a1a1a, #0d0c0f); /* Dark gradient fill */
+        }
+
+        /* Styling for the main banner to make it prominent */
+        .main-banner {
+            background-color: #2c2a30; 
+            border-bottom: 5px solid #ffd700;
+        }
+
+        /* Container for the chart to ensure responsive sizing */
+        .chart-container {
+            position: relative;
+            height: 40vh; /* Responsive height */
+            width: 100%;
+        }
+
+        /* Styling for the Ticker Display */
+        .ticker-value {
+            transition: all 0.5s ease-in-out;
+        }
+        
+        .loading-animation {
+            border-top-color: #ffd700;
+            -webkit-animation: spin 1s linear infinite;
+            animation: spin 1s linear infinite;
+        }
+
+        @-webkit-keyframes spin {
+            0% { -webkit-transform: rotate(0deg); }
+            100% { -webkit-transform: rotate(360deg); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body class="text-white min-h-screen">
+
+    <!-- Top Banner: NAKAMOTO'S SLEEPING BAG -->
+    <header class="main-banner p-6 md:p-10 shadow-lg mb-8">
+        <div class="max-w-7xl mx-auto">
+            <h1 class="cinzel-font text-4xl md:text-6xl font-bold text-[#ffd700] tracking-widest text-center">
+                NAKAMOTO'S SLEEPING BAG
+            </h1>
+            <p class="text-center text-sm md:text-lg mt-2 text-gray-400">
+                — The Purest Capital, Forged in the North —
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8">
+        
+        <!-- Bitcoin Price Ticker Section -->
+        <section class="mb-12 sketch-border">
+            <h2 class="cinzel-font text-3xl font-bold text-center mb-6 text-gray-100 border-b border-gray-700 pb-3">
+                Current Market Confidence
+            </h2>
+            
+            <div id="tickerDisplay" class="text-center mb-6">
+                <!-- Loading state placeholder -->
+                <div id="loadingIndicator" class="flex justify-center items-center space-x-3">
+                    <div class="loading-animation w-6 h-6 border-4 border-gray-600 border-solid rounded-full"></div>
+                    <p class="text-xl text-gray-400">Loading Bitcoin Data...</p>
+                </div>
+            </div>
+
+            <!-- Bitcoin Price Graph -->
+            <div class="bg-[#1a1a1a] p-4 rounded-lg shadow-inner">
+                <p class="text-lg font-semibold mb-3 text-[#ffd700]">BTC/USD 7-Day Performance</p>
+                <div class="chart-container">
+                    <canvas id="bitcoinChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Informative Narrative Section -->
+        <section class="mb-12 sketch-border">
+            <h2 class="cinzel-font text-3xl font-bold mb-6 text-gray-100 border-b border-gray-700 pb-3">
+                Bitcoin: The Paperless Money
+            </h2>
+            <div class="space-y-6 text-lg text-gray-300">
+                
+                <p>
+                    Bitcoin represents a revolutionary departure from legacy financial systems, functioning as paperless money with no employees, no rental or leases for office space, and an organizational structure that is both decentralized and incorruptible.
+                </p>
+
+                <p>
+                    In essence, it is the ultimate expression of efficiency, collecting all inputs of wealth as pure capital that flows through its network, rather than being diverted to administrative overhead, bloated corporate structures, or the upkeep of physical empires. Its value is secured by mathematics, energy, and global consensus, not the promises of centralized entities.
+                </p>
+
+                <blockquote class="border-l-4 border-[#ffd700] pl-4 italic text-gray-400">
+                    While the network’s creator remains pseudonymous, the spirit of this movement is rooted in the harsh, pristine environment of the North Western Canada —a place demanding self-reliance, robustness, and purity of design. This origin story mirrors Bitcoin's own core properties: resilient, transparent, and utterly unforgiving of waste.
+                </blockquote>
+
+                <p>
+                    By embracing decentralization, Bitcoin eliminates the costs and points of failure inherent in traditional systems, allowing capital to remain fully productive and unencumbered. It is an honest ledger for a digital age.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center p-6 mt-8 text-gray-500 border-t border-gray-800">
+        <p>&copy; 2025 Nakamoto's Sleeping Bag. Data provided by third-party APIs.</p>
+    </footer>
+
+    <script type="module">
+        // --- API & Fetch Configuration ---
+        const API_BASE = 'https://api.coingecko.com/api/v3';
+        const CURRENT_PRICE_URL = `${API_BASE}/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true`;
+        // Fetch 7 days of daily historical data for the chart
+        const HISTORICAL_PRICE_URL = `${API_BASE}/coins/bitcoin/market_chart?vs_currency=usd&days=7&interval=daily`;
+        
+        // Use a simple retry mechanism with exponential backoff for robustness
+        async function fetchWithExponentialBackoff(url, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error(`Attempt ${i + 1} failed for ${url}:`, error.message);
+                    if (i === retries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        // --- Chart & Ticker Rendering ---
+
+        function formatPrice(price) {
+            return price.toLocaleString('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+        }
+
+        function createTickerMarkup(price, change24h) {
+            const isPositive = change24h >= 0;
+            const colorClass = isPositive ? 'text-green-400' : 'text-red-500';
+            const sign = isPositive ? '▲' : '▼';
+
+            return `
+                <div class="flex flex-col md:flex-row justify-center items-center space-y-2 md:space-y-0 md:space-x-8">
+                    <div>
+                        <span class="text-xl md:text-3xl text-gray-400 font-medium">BTC/USD:</span>
+                        <span id="currentPrice" class="ticker-value text-4xl md:text-7xl font-extrabold text-[#ffd700]">
+                            ${formatPrice(price)}
+                        </span>
+                    </div>
+                    <div class="text-lg md:text-3xl font-semibold ${colorClass} bg-[#1a1a1a] py-1 px-4 rounded-full shadow-lg">
+                        ${sign} ${Math.abs(change24h).toFixed(2)}%
+                        <span class="text-sm md:text-xl text-gray-500 font-normal ml-2">(24h)</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderChart(historicalData) {
+            const prices = historicalData.prices;
+            const labels = prices.map(p => new Date(p[0]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            const dataPoints = prices.map(p => p[1]);
+
+            const ctx = document.getElementById('bitcoinChart').getContext('2d');
+            
+            // Calculate a dynamic color for the chart line based on change
+            const startPrice = dataPoints[0];
+            const endPrice = dataPoints[dataPoints.length - 1];
+            const chartColor = endPrice >= startPrice ? '#10b981' : '#ef4444'; // Green or Red (Tailwind colors)
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Price (USD)',
+                        data: dataPoints,
+                        borderColor: chartColor,
+                        backgroundColor: chartColor + '30', // Semi-transparent fill
+                        tension: 0.4, // Smooth curve
+                        fill: true,
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '7-Day Price History',
+                            color: '#ffd700',
+                            font: { size: 18 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.dataset.label}: ${formatPrice(context.parsed.y)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: '#2d2d2d' },
+                            ticks: { color: '#a0a0a0' }
+                        },
+                        y: {
+                            grid: { color: '#2d2d2d' },
+                            ticks: { 
+                                color: '#a0a0a0',
+                                callback: function(value) { return formatPrice(value); } 
+                            },
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Main Initialization Function ---
+        async function initializeWebsite() {
+            const tickerDisplay = document.getElementById('tickerDisplay');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+
+            try {
+                // 1. Fetch Current Price Data
+                const priceResponse = await fetchWithExponentialBackoff(CURRENT_PRICE_URL);
+                const bitcoinData = priceResponse.bitcoin;
+                const currentPrice = bitcoinData.usd;
+                const change24h = bitcoinData.usd_24h_change;
+
+                // 2. Render Ticker
+                if (loadingIndicator) {
+                    loadingIndicator.remove(); // Remove loading spinner
+                }
+                tickerDisplay.innerHTML = createTickerMarkup(currentPrice, change24h);
+                
+                // 3. Fetch Historical Data
+                const historicalResponse = await fetchWithExponentialBackoff(HISTORICAL_PRICE_URL);
+                
+                // 4. Render Chart
+                renderChart(historicalResponse);
+
+            } catch (error) {
+                console.error("Failed to load all Bitcoin data:", error);
+                tickerDisplay.innerHTML = `
+                    <p class="text-xl text-red-500">
+                        Error loading market data. Please check the console for details.
+                    </p>
+                `;
+            }
+        }
+
+        window.onload = initializeWebsite;
+    </script>
+</body>
+</html>
